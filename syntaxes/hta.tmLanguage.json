@@ -2,6 +2,274 @@
 	"scopeName": "text.html.hta",
 	"foldingStartMarker": "(?i)^\\s*<script\\b|^\\s*<style\\b|^\\s*<!--|^\\s*<textarea\\b|^\\s*<%|\\bregion\\b",
 	"foldingStopMarker": "(?i)^\\s*<\\/script>|^\\s*<\\/style>|^\\s*-->|^\\s*<\\/textarea>|^\\s*%>|\\bendregion\\b",
+	"injections": {
+		"L:text.html.hta meta.attribute.style.html - (string.quoted | source.css | comment)": {
+			"comment": "Tokenize inline CSS in style attributes using CSS property-name, property-value, numeric, keyword, function and comment patterns from source.css. The built-in text.html.basic rule only marks the attribute value with contentName source.css without including the CSS grammar, so the whole value ends up as one flat HTML string.",
+			"patterns": [
+				{
+					"begin": "=",
+					"beginCaptures": {
+						"0": { "name": "punctuation.separator.key-value.html" }
+					},
+					"end": "(?<=[^\\s=])(?!\\s*=)|(?=/?>)",
+					"patterns": [
+						{
+							"begin": "\"",
+							"beginCaptures": {
+								"0": { "name": "string.quoted.double.html punctuation.definition.string.begin.html" }
+							},
+							"end": "(\")",
+							"endCaptures": {
+								"0": { "name": "punctuation.definition.string.end.html" },
+								"1": { "name": "string.quoted.double.html" }
+							},
+							"contentName": "source.css",
+							"patterns": [
+								{
+									"match": "&(?:#x[0-9a-fA-F]+|#[0-9]+|[a-zA-Z][a-zA-Z0-9]+);",
+									"name": "constant.character.entity.html"
+								},
+								{ "include": "source.css#comment-block" },
+								{ "include": "source.css#property-names" },
+								{
+									"match": "(?<![\\w-])--[a-zA-Z_][\\w-]*",
+									"name": "variable.css"
+								},
+								{ "match": "(:)", "name": "punctuation.separator.key-value.css" },
+								{ "match": ";", "name": "punctuation.terminator.rule.css" },
+								{ "match": "!\\s*important(?![\\w-])", "name": "keyword.other.important.css" },
+								{ "include": "source.css#property-keywords" },
+								{ "include": "source.css#numeric-values" },
+								{ "include": "source.css#color-keywords" },
+								{ "include": "source.css#functions" },
+								{ "include": "source.css#commas" },
+								{ "include": "source.css#escapes" },
+								{ "include": "source.css#unicode-range" }
+							]
+						},
+						{
+							"begin": "'",
+							"beginCaptures": {
+								"0": { "name": "string.quoted.single.html punctuation.definition.string.begin.html" }
+							},
+							"end": "(')",
+							"endCaptures": {
+								"0": { "name": "punctuation.definition.string.end.html" },
+								"1": { "name": "string.quoted.single.html" }
+							},
+							"contentName": "source.css",
+							"patterns": [
+								{
+									"match": "&(?:#x[0-9a-fA-F]+|#[0-9]+|[a-zA-Z][a-zA-Z0-9]+);",
+									"name": "constant.character.entity.html"
+								},
+								{ "include": "source.css#comment-block" },
+								{ "include": "source.css#property-names" },
+								{
+									"match": "(?<![\\w-])--[a-zA-Z_][\\w-]*",
+									"name": "variable.css"
+								},
+								{ "match": "(:)", "name": "punctuation.separator.key-value.css" },
+								{ "match": ";", "name": "punctuation.terminator.rule.css" },
+								{ "match": "!\\s*important(?![\\w-])", "name": "keyword.other.important.css" },
+								{ "include": "source.css#property-keywords" },
+								{ "include": "source.css#numeric-values" },
+								{ "include": "source.css#color-keywords" },
+								{ "include": "source.css#functions" },
+								{ "include": "source.css#commas" },
+								{ "include": "source.css#escapes" },
+								{ "include": "source.css#unicode-range" }
+							]
+						},
+						{
+							"captures": {
+								"0": {
+									"patterns": [
+										{ "include": "source.css#comment-block" },
+										{ "include": "source.css#property-names" },
+										{ "match": "(:)", "name": "punctuation.separator.key-value.css" },
+										{ "match": ";", "name": "punctuation.terminator.rule.css" },
+										{ "include": "source.css#property-keywords" },
+										{ "include": "source.css#numeric-values" },
+										{ "include": "source.css#color-keywords" },
+										{ "include": "source.css#functions" },
+										{ "include": "source.css#commas" },
+										{ "include": "source.css#escapes" },
+										{ "include": "source.css#unicode-range" }
+									]
+								}
+							},
+							"match": "([^\\s\"'=<>`/]|/(?!>))+",
+							"name": "string.unquoted.html"
+						}
+					]
+				}
+			]
+		},
+		"L:text.html.hta meta.attribute.event-handler - (string.quoted | source.js | comment)": {
+			"comment": "Tokenize inline event-handler attributes with quote-safe JavaScript token patterns so JS strings, comments, keywords and numbers get JavaScript colors instead of flat HTML string blue. The // and /* patterns are bounded by the attribute quote, and inline-js-content uses only atomic or strictly balanced JS rules so an omitted trailing semicolon (valid in IE9 HTA) can never leave a JS rule open across the attribute's closing quote.",
+			"patterns": [
+				{
+					"begin": "=",
+					"beginCaptures": {
+						"0": { "name": "punctuation.separator.key-value.html" }
+					},
+					"end": "(?<=[^\\s=])(?!\\s*=)|(?=/?>)",
+					"patterns": [
+						{
+							"begin": "\"",
+							"beginCaptures": {
+								"0": { "name": "string.quoted.double.html punctuation.definition.string.begin.html" }
+							},
+							"end": "(\")",
+							"endCaptures": {
+								"0": { "name": "punctuation.definition.string.end.html" },
+								"1": { "name": "string.quoted.double.html" }
+							},
+							"contentName": "source.js",
+							"patterns": [
+								{
+									"begin": "//",
+									"beginCaptures": { "0": { "name": "punctuation.definition.comment.js" } },
+									"end": "(?=\")|$",
+									"name": "comment.line.double-slash.js"
+								},
+								{
+									"begin": "/\\*",
+									"beginCaptures": { "0": { "name": "punctuation.definition.comment.begin.js" } },
+									"end": "(?=\")|\\*/",
+									"endCaptures": { "0": { "name": "punctuation.definition.comment.end.js" } },
+									"name": "comment.block.js"
+								},
+								{ "include": "text.html.hta#inline-js-content" }
+							]
+						},
+						{
+							"begin": "'",
+							"beginCaptures": {
+								"0": { "name": "string.quoted.single.html punctuation.definition.string.begin.html" }
+							},
+							"end": "(')",
+							"endCaptures": {
+								"0": { "name": "punctuation.definition.string.end.html" },
+								"1": { "name": "string.quoted.single.html" }
+							},
+							"contentName": "source.js",
+							"patterns": [
+								{
+									"begin": "//",
+									"beginCaptures": { "0": { "name": "punctuation.definition.comment.js" } },
+									"end": "(?=')|$",
+									"name": "comment.line.double-slash.js"
+								},
+								{
+									"begin": "/\\*",
+									"beginCaptures": { "0": { "name": "punctuation.definition.comment.begin.js" } },
+									"end": "(?=')|\\*/",
+									"endCaptures": { "0": { "name": "punctuation.definition.comment.end.js" } },
+									"name": "comment.block.js"
+								},
+								{ "include": "text.html.hta#inline-js-content" }
+							]
+						},
+						{
+							"begin": "(?=[^\\s=<>`/]|/(?!>))",
+							"end": "(?=\\s|/?>)|$",
+							"contentName": "source.js",
+							"patterns": [
+								{
+									"begin": "//",
+									"beginCaptures": { "0": { "name": "punctuation.definition.comment.js" } },
+									"end": "$",
+									"name": "comment.line.double-slash.js"
+								},
+								{
+									"begin": "/\\*",
+									"beginCaptures": { "0": { "name": "punctuation.definition.comment.begin.js" } },
+									"end": "(?=\\s|/?>)|\\*/",
+									"endCaptures": { "0": { "name": "punctuation.definition.comment.end.js" } },
+									"name": "comment.block.js"
+								},
+								{ "include": "text.html.hta#inline-js-content" }
+							]
+						}
+					]
+				}
+			]
+		}
+	},
+	"repository": {
+		"inline-js-content": {
+			"comment": "Quote-safe JavaScript token subset for inline HTA event-handler attributes. Structural rules from source.js such as #if-statement end at (?=;|$|\\}) and remain open when the final semicolon is omitted (valid in IE9 HTA), which lets source.js consume the attribute's closing quote as a JS string opener and recolor the rest of the file. Only atomic match rules and strictly balanced begin/end rules are used here.",
+			"patterns": [
+				{ "include": "source.js#string" },
+				{ "include": "source.js#numeric-literal" },
+				{ "include": "source.js#boolean-literal" },
+				{ "include": "source.js#null-literal" },
+				{ "include": "source.js#undefined-literal" },
+				{ "include": "source.js#this-literal" },
+				{ "include": "source.js#super-literal" },
+				{ "include": "source.js#numericConstant-literal" },
+				{ "include": "source.js#support-objects" },
+				{ "include": "source.js#object-identifiers" },
+				{ "include": "source.js#expressionPunctuations" },
+				{
+					"begin": "\\{",
+					"beginCaptures": { "0": { "name": "punctuation.definition.block.js" } },
+					"end": "\\}|(?=[\"'])",
+					"endCaptures": { "0": { "name": "punctuation.definition.block.js" } },
+					"contentName": "meta.block.js",
+					"patterns": [
+						{ "include": "text.html.hta#inline-js-content" }
+					]
+				},
+				{
+					"begin": "\\[",
+					"beginCaptures": { "0": { "name": "punctuation.definition.section.bracket.square.js" } },
+					"end": "\\]|(?=[\"'])",
+					"endCaptures": { "0": { "name": "punctuation.definition.section.bracket.square.js" } },
+					"contentName": "meta.array.literal.js",
+					"patterns": [
+						{ "include": "text.html.hta#inline-js-content" }
+					]
+				},
+				{
+					"match": "(?<![_$[:alnum:]])(if|else|for|while|do|switch|case|default|break|continue|return|try|catch|finally|throw|with|in|instanceof|typeof|void|delete|new|debugger)(?![_$[:alnum:]])",
+					"name": "keyword.control.js"
+				},
+				{
+					"match": "(?<![_$[:alnum:]])(function)(?![_$[:alnum:]])",
+					"name": "storage.type.function.js"
+				},
+				{
+					"match": "(?<![_$[:alnum:]])(var|let|const)(?![_$[:alnum:]])",
+					"name": "storage.modifier.js"
+				},
+				{
+					"match": "(?<![_$[:alnum:]])([_$[:alpha:]][_$[:alnum:]]*)(?=\\s*\\()",
+					"captures": {
+						"1": { "name": "entity.name.function.js" }
+					}
+				},
+				{
+					"match": "([_$[:alpha:]][_$[:alnum:]]*)",
+					"name": "variable.other.readwrite.js"
+				},
+				{
+					"match": "[()]",
+					"name": "meta.brace.round.js"
+				},
+				{
+					"match": ";",
+					"name": "punctuation.terminator.statement.js"
+				},
+				{
+					"match": "=>|[=+\\-*/%<>!&|^~?:]+",
+					"name": "keyword.operator.js"
+				}
+			]
+		}
+	},
 	"patterns": [
 		{
 			"begin": "(?i)(<)(textarea)(\\b[^>]*)(>)",
